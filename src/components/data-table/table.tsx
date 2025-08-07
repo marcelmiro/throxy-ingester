@@ -7,7 +7,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import {
-  Table as ShadTable,
+  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -15,59 +15,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import DataTableHeader from './header'
+import type { companies as companyTable } from '@/server/db/schema'
 
-type CompanyRow = {
-  company: string
-  domain: string
-  city: string
-  country: string
-  employeeSize: number
-}
-
-const mockData: CompanyRow[] = [
-  {
-    company: 'Acme Inc.',
-    domain: 'acme.com',
-    city: 'San Francisco',
-    country: 'United States',
-    employeeSize: 1250,
-  },
-  {
-    company: 'Globex',
-    domain: 'globex.co',
-    city: 'London',
-    country: 'United Kingdom',
-    employeeSize: 480,
-  },
-  {
-    company: 'Initech',
-    domain: 'initech.io',
-    city: 'Austin',
-    country: 'United States',
-    employeeSize: 210,
-  },
-  {
-    company: 'Umbrella Corp',
-    domain: 'umbrella.org',
-    city: 'Berlin',
-    country: 'Germany',
-    employeeSize: 3200,
-  },
-  {
-    company: 'Soylent',
-    domain: 'soylent.net',
-    city: 'Toronto',
-    country: 'Canada',
-    employeeSize: 95,
-  },
-]
-
-const columns: ColumnDef<CompanyRow>[] = [
+const columns: ColumnDef<Company>[] = [
   {
     accessorKey: 'company',
     header: 'Company',
-    cell: ({ row }) => row.original.company,
+    cell: ({ row }) => row.original.name,
   },
   {
     accessorKey: 'domain',
@@ -91,54 +45,56 @@ const columns: ColumnDef<CompanyRow>[] = [
   },
 ]
 
-export default function CompaniesTable() {
+export default function CompaniesTable(props: { data: Company[] }) {
   const table = useReactTable({
-    data: mockData,
+    data: props.data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
 
   return (
-    <div className="space-y-2">
-      <DataTableHeader />
-      <ShadTable>
-        <TableCaption>Company directory</TableCaption>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-
-          {table.getRowModel().rows.length === 0 && (
-            <TableRow>
-              <TableCell className="mx-auto py-8 text-center" colSpan={100}>
-                No records found
+    <Table>
+      <TableCaption>
+        Showing {props.data.length}{' '}
+        {props.data.length === 1 ? 'company' : 'companies'}
+      </TableCaption>
+      <TableHeader>
+        {table.getHeaderGroups().map((headerGroup) => (
+          <TableRow key={headerGroup.id}>
+            {headerGroup.headers.map((header) => (
+              <TableHead key={header.id}>
+                {header.isPlaceholder
+                  ? null
+                  : flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
+              </TableHead>
+            ))}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {table.getRowModel().rows.map((row) => (
+          <TableRow key={row.id}>
+            {row.getVisibleCells().map((cell) => (
+              <TableCell key={cell.id}>
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </ShadTable>
-    </div>
+            ))}
+          </TableRow>
+        ))}
+
+        {table.getRowModel().rows.length === 0 && (
+          <TableRow>
+            <TableCell className="mx-auto py-8 text-center" colSpan={100}>
+              No records found
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
   )
 }
+
+type Company = typeof companyTable.$inferSelect

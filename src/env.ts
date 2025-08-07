@@ -7,8 +7,12 @@ export const env = createEnv({
     OPENAI_API_KEY: z.string().min(1),
     OPENAI_ORG_ID: z.string().min(1),
   },
-  client: {},
+  client: {
+    NEXT_PUBLIC_BASE_URL: z.url(),
+  },
   // For Next.js >= 13.4.4, you only need to destructure client variables:
-  experimental__runtimeEnv: {},
+  experimental__runtimeEnv: {
+    NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
+  },
   emptyStringAsUndefined: true,
 })

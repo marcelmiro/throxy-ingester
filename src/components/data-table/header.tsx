@@ -1,9 +1,144 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { RefreshCcw } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import type z from 'zod'
+import { Combobox } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { countries, employeeSizes } from '@/data'
 import { cn } from '@/lib/utils'
+import type { companyFilterSchema } from '@/validation'
+import Spinner from '../spinner'
+import { buttonVariants } from '../ui/button'
 
-export default function DataTableHeader() {
+export default function DataTableHeader(props: {
+  filters: z.infer<typeof companyFilterSchema>
+}) {
+  const [country, setCountry] = useState(props.filters.country || '')
+  const [employeeSize, setEmployeeSize] = useState(
+    props.filters.employee_size || ''
+  )
+  const [domain, setDomain] = useState(props.filters.domain || '')
+
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const [isPending, startTransition] = useTransition()
+
+  const countryItems = useMemo(
+    () => countries.map((c) => ({ label: c, value: c })),
+    []
+  )
+
+  function setFilter(name: string, value: string) {
+    const next = new URLSearchParams(searchParams.toString())
+    if (value) {
+      next.set(name, value)
+    } else {
+      next.delete(name)
+    }
+    startTransition(() => {
+      router.replace(`${pathname}?${next.toString()}`)
+    })
+  }
+
+  return (
+    <div className="mb-2 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <div>
+          <Combobox
+            align="start"
+            allowDeselect
+            items={countryItems}
+            onChange={(v) => {
+              setCountry(v)
+              setFilter('country', v)
+            }}
+            placeholder="Country"
+            searchPlaceholder="Search countries"
+            value={country}
+          />
+        </div>
+
+        <div>
+          <Select
+            onValueChange={(v) => {
+              setEmployeeSize(v)
+              setFilter('employee_size', v)
+            }}
+            value={employeeSize}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Employee size" />
+            </SelectTrigger>
+            <SelectContent>
+              {employeeSizes.map((size) => (
+                <SelectItem key={size} value={size}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <Input
+            aria-label="Domain"
+            onBlur={() => setFilter('domain', domain)}
+            onChange={(e) => setDomain(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                setFilter('domain', domain)
+              }
+            }}
+            placeholder="Domain"
+            type="text"
+            value={domain}
+          />
+        </div>
+
+        {(isPending ||
+          Object.values(props.filters).some((v) => !!v?.trim())) && (
+          <button
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              'h-10 w-10 cursor-pointer p-2.5'
+            )}
+            disabled={isPending}
+            onClick={() => {
+              setCountry('')
+              setEmployeeSize('')
+              setDomain('')
+
+              const url = new URL(window.location.href)
+              url.searchParams.delete('country')
+              url.searchParams.delete('employee_size')
+              url.searchParams.delete('domain')
+              startTransition(() => {
+                router.replace(url.toString())
+              })
+            }}
+            type="button"
+          >
+            {isPending ? <Spinner /> : <RefreshCcw />}
+          </button>
+        )}
+      </div>
+
+      <IngestButton />
+    </div>
+  )
+}
+
+function IngestButton() {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const dragCounterRef = useRef(0)
@@ -49,7 +184,7 @@ export default function DataTableHeader() {
   }, [])
 
   return (
-    <div className="mb-2 flex items-center justify-end">
+    <div>
       <input
         accept=".csv,text/csv"
         className="hidden"

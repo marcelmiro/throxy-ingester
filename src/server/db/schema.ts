@@ -1,8 +1,8 @@
 import { pgTable } from 'drizzle-orm/pg-core'
 
-export const data = pgTable('data', (t) => ({
+export const companies = pgTable('companies', (t) => ({
   id: t.integer().primaryKey().generatedAlwaysAsIdentity(),
-  company: t.text().notNull(),
+  name: t.text().notNull(),
   domain: t.text().notNull(),
   city: t.text().notNull(),
   country: t.text().notNull(),
