@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 const geistSans = Geist({
@@ -28,6 +29,19 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <Toaster
+          closeButton
+          toastOptions={{
+            classNames: {
+              toast:
+                'pointer-events-auto items-start [&>[data-icon]]:pt-1.5 [&>[data-close-button]]:bg-white',
+              success: 'bg-green-50 text-sm text-green-700',
+              error: 'bg-red-50 text-sm text-red-700',
+              info: 'bg-blue-50 text-sm text-blue-700',
+              warning: 'bg-yellow-50 text-sm text-yellow-700',
+            },
+          }}
+        />
       </body>
     </html>
   )

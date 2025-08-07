@@ -3,6 +3,7 @@
 import { RefreshCcw } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { toast } from 'sonner'
 import type z from 'zod'
 import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
@@ -143,12 +144,7 @@ function IngestButton() {
   const [isDragging, setIsDragging] = useState(false)
   const dragCounterRef = useRef(0)
 
-  const handleFileSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const _file = event.target.files?.[0]
-    // Mocked: no-op for now
-    event.target.value = ''
-    alert('File selected')
-  }
+  const router = useRouter()
 
   useEffect(() => {
     const onDragEnter = (event: DragEvent) => {
@@ -188,13 +184,31 @@ function IngestButton() {
       <input
         accept=".csv,text/csv"
         className="hidden"
-        onChange={handleFileSelected}
+        onChange={async (e) => {
+          e.preventDefault()
+          try {
+            const file = e.target.files?.[0]
+            if (file) {
+              await toast
+                .promise(uploadFile(file), {
+                  loading: 'Uploading file...',
+                  success: 'Data ingested successfully',
+                  error: 'Upload failed',
+                })
+                .unwrap()
+
+              router.refresh()
+            }
+          } finally {
+            e.target.value = ''
+          }
+        }}
         ref={fileInputRef}
         type="file"
       />
       <button
         className={cn(
-          'inline-flex cursor-pointer items-center justify-center rounded-md border-2 bg-foreground px-3 py-2 font-medium text-background text-sm shadow-sm transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2',
+          'inline-flex h-full cursor-pointer items-center justify-center rounded-md border-2 bg-foreground px-3 py-2 font-medium text-[13px] text-background shadow-sm transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2',
           isDragging
             ? 'border-foreground/60 border-dashed bg-foreground/10 text-foreground'
             : 'border-transparent'
@@ -209,14 +223,22 @@ function IngestButton() {
           event.preventDefault()
           event.dataTransfer.dropEffect = 'copy'
         }}
-        onDrop={(event) => {
+        onDrop={async (event) => {
           event.preventDefault()
           dragCounterRef.current = 0
           setIsDragging(false)
+
           const file = event.dataTransfer?.files?.[0]
           if (file) {
-            // Mocked: no-op for now
-            alert('File dropped')
+            await toast
+              .promise(uploadFile(file), {
+                loading: 'Uploading file...',
+                success: 'Data ingested successfully',
+                error: 'Upload failed',
+              })
+              .unwrap()
+
+            router.refresh()
           }
         }}
         onKeyDown={(event) => {
@@ -231,4 +253,22 @@ function IngestButton() {
       </button>
     </div>
   )
+}
+
+async function uploadFile(file: File) {
+  const form = new FormData()
+  form.append('file', file)
+
+  const response = await fetch('/api/upload', {
+    method: 'POST',
+    body: form,
+  })
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}))
+    const message = errorBody?.error ?? 'Upload failed'
+    throw new Error(message)
+  }
+
+  return (await response.json()) as Record<string, unknown>[]
 }
