@@ -15,9 +15,7 @@ export async function GET(request: Request) {
     const data = await db.query.companies.findMany({
       where: (t, { and, eq, ilike }) =>
         and(
-          filters.country
-            ? ilike(t.country, `%${filters.country}%`)
-            : undefined,
+          filters.country ? eq(t.country, filters.country) : undefined,
           filters.employee_size
             ? eq(t.employeeSize, filters.employee_size)
             : undefined,
