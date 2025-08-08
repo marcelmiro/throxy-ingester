@@ -23,6 +23,7 @@ export async function GET(request: Request) {
             : undefined,
           filters.domain ? ilike(t.domain, `%${filters.domain}%`) : undefined
         ),
+      orderBy: (t, { asc }) => asc(t.id),
       columns: {
         name: true,
         domain: true,

@@ -10,5 +10,17 @@
       "bracketSpacing": true,
       "bracketSameLine": false
     }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "nursery": {
+        "noShadow": "off"
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "off"
+      }
+    }
   }
 }

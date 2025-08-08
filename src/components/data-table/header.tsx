@@ -17,8 +17,8 @@ import {
 import { countries, employeeSizes } from '@/data'
 import { cn } from '@/lib/utils'
 import type { companyFilterSchema } from '@/validation'
-import Spinner from '../spinner'
 import { buttonVariants } from '../ui/button'
+import Spinner from '../ui/spinner'
 
 export default function DataTableHeader(props: {
   filters: z.infer<typeof companyFilterSchema>
@@ -35,7 +35,7 @@ export default function DataTableHeader(props: {
   const [isPending, startTransition] = useTransition()
 
   const countryItems = useMemo(
-    () => countries.map((c) => ({ label: c, value: c })),
+    () => countries.map((c) => ({ label: c.name, value: c.name })),
     []
   )
 
